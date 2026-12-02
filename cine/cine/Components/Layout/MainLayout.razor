@@ -1,8 +1,23 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
+    <nav class="navbar navbar-expand cine-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand cine-brand" href="/">
+                <span class="cine-brand-icon">🎬</span>
+                <span>Cine <span class="text-accent">Estelar</span></span>
+            </a>
+
+            <div class="d-flex align-items-center gap-1">
+                <NavLink class="nav-link cine-nav-link" href="/" Match="NavLinkMatch.All">
+                    🎞️ Cartelera
+                </NavLink>
+            </div>
+        </div>
+    </nav>
+
     <main>
-        <article class="content px-4 py-3">
+        <article class="content container-xxl px-4">
             @Body
         </article>
     </main>

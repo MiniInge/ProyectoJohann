@@ -7,44 +7,54 @@
 
 <PageTitle>Selección de Asientos</PageTitle>
 
-<div class="container my-4 text-center">
+<div class="container my-4">
     @if (funcion == null)
     {
-        <div class="spinner-border text-primary" role="status"></div>
-        <p>Cargando mapa de sala...</p>
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="text-muted mt-3">Cargando mapa de sala...</p>
+        </div>
     }
     else if (mensajeExito)
     {
-        <div class="alert alert-success p-4 shadow">
-            <h3>Compra Realizada con Exito</h3>
-            <p>Gracias <strong>@nombreCliente</strong> por tu compra.</p>
-            <p>Se ha guardado tu reserva en la base de datos de Supabase.</p>
-            <button class="btn btn-primary mt-3" @onclick='() => Navigation.NavigateTo("/")'>Volver a la Cartelera</button>
+        <div class="card success-card border-0 shadow">
+            <div class="success-icon">✓</div>
+            <h3>¡Compra realizada con éxito!</h3>
+            <p class="text-muted mb-1">Gracias <strong class="text-accent">@nombreCliente</strong> por tu compra.</p>
+            <p class="text-muted">Tu reserva quedó guardada en la base de datos de Supabase.</p>
+            <button class="btn btn-primary mt-3 px-4 py-2" @onclick='() => Navigation.NavigateTo("/")'>
+                Volver a la Cartelera
+            </button>
         </div>
     }
     else
     {
-        <h2 class="mb-3"> Selecciona tus Asientos</h2>
+        <div class="page-heading">
+            <a href="/" class="back-link">← Volver a la cartelera</a>
+        </div>
 
-        //Información de la Función 
-        <div class="card p-3 mb-4 shadow-sm mx-auto" style="max-width: 600px;">
+        <h2 class="text-center fw-bold mb-4">Seleccioná tus asientos</h2>
+
+        @* Información de la función *@
+        <div class="card funcion-info p-4 shadow-sm">
             <h4>@funcion.Pelicula?.Titulo</h4>
-            <p class="mb-1"><strong>Sala:</strong> @funcion.Sala?.Nombre | <strong>Horario:</strong> @funcion.FechaHora.ToString("g")</p>
-            <p class="text-success fw-bold mb-0">Precio por entrada: $@funcion.PrecioEntrada</p>
+            <div class="meta-list mb-0">
+                <span class="meta-chip"><span>🏛️</span> @funcion.Sala?.Nombre</span>
+                <span class="meta-chip"><span>🕒</span> @funcion.FechaHora.ToString("g")</span>
+                <span class="meta-chip"><span>🎟️</span> $@funcion.PrecioEntrada por entrada</span>
+            </div>
         </div>
 
-        //Pantalla del Cine
-        <div class="pantalla shadow-sm mb-5 mx-auto rounded py-2 bg-dark text-white fw-bold" style="max-width: 500px;">
-             PANTALLA DE PROYECCIÓN
-        </div>
+        @* Pantalla del cine *@
+        <div class="pantalla">PANTALLA DE PROYECCIÓN</div>
 
-        //Mapa de Asientos
-        <div class="d-flex flex-column align-items-center mb-4">
+        @* Mapa de asientos *@
+        <div class="sala-mapa">
             @for (int f = 0; f < (funcion.Sala?.TotalFilas ?? 0); f++)
             {
                 char letraFila = (char)('A' + f);
-                <div class="d-flex align-items-center mb-2">
-                    <span class="fw-bold me-3 text-secondary" style="width: 20px;">@letraFila</span>
+                <div class="fila-asientos">
+                    <span class="fila-label">@letraFila</span>
                     @for (int c = 1; c <= (funcion.Sala?.AsientosPorFila ?? 0); c++)
                     {
                         int numeroAsiento = c;
@@ -56,7 +66,7 @@
                         else if (estaSeleccionado) claseBoton = "btn-success";
 
                         <button type="button"
-                                class="btn @claseBoton m-1 asiento-btn"
+                                class="btn @claseBoton asiento-btn"
                                 disabled="@estaOcupado"
                                 @onclick="() => ToggleAsiento(letraFila, numeroAsiento)">
                             @numeroAsiento
@@ -66,67 +76,55 @@
             }
         </div>
 
-        // Leyenda de colores 
-        <div class="d-flex justify-content-center gap-4 mb-4">
-            <span class="badge bg-light border border-primary text-dark p-2">Libre</span>
-            <span class="badge bg-success p-2">Seleccionado</span>
-            <span class="badge bg-secondary p-2">Ocupado</span>
+        @* Leyenda de colores *@
+        <div class="leyenda">
+            <span class="leyenda-item"><span class="leyenda-dot libre"></span> Libre</span>
+            <span class="leyenda-item"><span class="leyenda-dot seleccionado"></span> Seleccionado</span>
+            <span class="leyenda-item"><span class="leyenda-dot ocupado"></span> Ocupado</span>
         </div>
 
-        // Formulario de Resumen y Comprador 
-        <div class="card p-4 mx-auto shadow-sm" style="max-width: 500px;">
-            <h5 class="card-title mb-3">Resumen de Compra</h5>
+        @* Formulario de resumen y comprador *@
+        <div class="card resumen-card p-4 shadow-sm">
+            <h5 class="card-title mb-3">Resumen de compra</h5>
 
-            <p class="text-start">
-                <strong>Asientos seleccionados:</strong>
+            <div class="mb-2">
+                <span class="text-muted d-block mb-2">Asientos seleccionados</span>
                 @if (asientosSeleccionados.Any())
                 {
-                    <span class="badge bg-info text-dark ms-1">
-                        @string.Join(", ", asientosSeleccionados.Select(a => $"{a.Fila}{a.Numero}"))
-                    </span>
+                    foreach (var asiento in asientosSeleccionados)
+                    {
+                        <span class="asiento-chip">@asiento.Fila@asiento.Numero</span>
+                    }
                 }
                 else
                 {
                     <span class="text-muted">Ninguno seleccionado</span>
                 }
-            </p>
+            </div>
 
-            <h4 class="text-start my-3">Total a Pagar: <span class="text-primary">$@(asientosSeleccionados.Count* funcion.PrecioEntrada)</span></h4>
+            <div class="total-line">
+                <span class="fw-bold">Total a pagar</span>
+                <span class="total-amount">$@(asientosSeleccionados.Count * funcion.PrecioEntrada)</span>
+            </div>
 
-            <div class="text-start mb-3">
-                <label class="form-label fw-bold">Nombre Completo:</label>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Nombre completo</label>
                 <input type="text" class="form-control" placeholder="Ej: Juan Pérez" @bind="nombreCliente" />
             </div>
 
-            <div class="text-start mb-3">
-                <label class="form-label fw-bold">Correo Electrónico:</label>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Correo electrónico</label>
                 <input type="email" class="form-control" placeholder="ejemplo@correo.com" @bind="emailCliente" />
             </div>
 
             <button class="btn btn-primary w-100 py-2 fw-bold"
                     disabled="@(!asientosSeleccionados.Any() || string.IsNullOrWhiteSpace(nombreCliente) || string.IsNullOrWhiteSpace(emailCliente))"
                     @onclick="ConfirmarReserva">
-                 Confirmar y Comprar Boletos
+                Confirmar y comprar boletos
             </button>
         </div>
     }
 </div>
-
-<style>
-    .pantalla {
-        border-bottom: 5px solid #0d6efd;
-        letter-spacing: 4px;
-        font-size: 0.85rem;
-    }
-
-    .asiento-btn {
-        width: 38px;
-        height: 38px;
-        padding: 0;
-        font-size: 0.85rem;
-        font-weight: bold;
-    }
-</style>
 
 @code {
     [Parameter] public int FuncionId { get; set; }
