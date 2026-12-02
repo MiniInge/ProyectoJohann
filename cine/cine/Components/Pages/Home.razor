@@ -8,19 +8,22 @@
 <PageTitle>Cine - Cartelera</PageTitle>
 
 <div class="container my-4">
-    <h1 class="text-center mb-4"> Cartelera de Cine</h1>
+    <div class="hero">
+        <h1 class="hero-title">Cartelera <span class="text-accent">de Cine</span></h1>
+        <p class="hero-subtitle">Elegí tu función y reservá tus butacas en segundos.</p>
+    </div>
 
     @if (funciones == null)
     {
-        <div class="text-center">
-            <div class="spinner-border text-primary" role="status"></div>
-            <p>Conectando con Supabase y cargando funciones...</p>
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="text-muted mt-3">Conectando con Supabase y cargando funciones...</p>
         </div>
     }
     else if (!funciones.Any())
     {
-        <div class="alert alert-info text-center">
-            No hay funciones programadas en este momento.
+        <div class="alert alert-info text-center bg-transparent border-0">
+            <p class="text-muted mb-0">No hay funciones programadas en este momento.</p>
         </div>
     }
     else
@@ -29,18 +32,37 @@
             @foreach (var funcion in funciones)
             {
                 <div class="col">
-                    <div class="card h-100 shadow-sm border-primary">
-                        <div class="card-body">
-                            <h5 class="card-title text-primary">@funcion.Pelicula?.Titulo</h5>
-                            <p class="card-text text-muted">@funcion.Pelicula?.Sinopsis</p>
-                            <hr />
-                            <p class="mb-1"><strong>Sala:</strong> @funcion.Sala?.Nombre</p>
-                            <p class="mb-1"><strong>Horario:</strong> @funcion.FechaHora.ToString("dd/MM/yyyy hh:mm tt")</p>
-                            <p class="mb-1"><strong>Duración:</strong> @funcion.Pelicula?.DuracionMinutos min</p>
-                            <p class="text-success fw-bold fs-5 mb-3">Precio: $@funcion.PrecioEntrada</p>
+                    <div class="card h-100 border-0 shadow-sm cine-card">
+                        <div class="poster-wrap">
+                            @if (!string.IsNullOrWhiteSpace(funcion.Pelicula?.PosterUrl))
+                            {
+                                <img src="@funcion.Pelicula!.PosterUrl"
+                                     alt="Póster de @funcion.Pelicula!.Titulo"
+                                     class="poster-img"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="poster-placeholder">
+                                    <span>🎬</span>
+                                    <span>@funcion.Pelicula?.Titulo</span>
+                                </div>
+                            }
+                            <span class="price-tag">$@funcion.PrecioEntrada</span>
+                        </div>
 
-                            <a href="/comprar/@funcion.Id" class="btn btn-primary w-100 fw-bold">
-                                 Seleccionar Asientos
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold mb-2">@funcion.Pelicula?.Titulo</h5>
+                            <p class="card-text synopsis">@funcion.Pelicula?.Sinopsis</p>
+
+                            <div class="meta-list mt-auto">
+                                <span class="meta-chip"><span>🏛️</span> @funcion.Sala?.Nombre</span>
+                                <span class="meta-chip"><span>🕒</span> @funcion.FechaHora.ToString("dd/MM/yyyy hh:mm tt")</span>
+                                <span class="meta-chip"><span>⏱️</span> @funcion.Pelicula?.DuracionMinutos min</span>
+                            </div>
+
+                            <a href="/comprar/@funcion.Id" class="btn btn-primary w-100 fw-bold py-2">
+                                Seleccionar Asientos
                             </a>
                         </div>
                     </div>
